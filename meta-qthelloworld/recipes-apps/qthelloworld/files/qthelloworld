@@ -1,0 +1,32 @@
+#!/bin/sh
+### BEGIN INIT INFO
+# Provides:          qthelloworld
+# Required-Start:    $remote_fs $syslog
+# Required-Stop:     $remote_fs $syslog
+# Default-Start:     5
+# Default-Stop:      0 1 6
+# Short-Description: Qt Hello World Application
+### END INIT INFO
+
+export QT_QPA_EGLFS_HIDECURSOR=1
+
+case "$1" in
+  start)
+    echo "Starting qthelloworld"
+    start-stop-daemon --start --background --exec /usr/bin/appQtHelloWorld -- -platform eglfs
+    ;;
+  stop)
+    echo "Stopping qthelloworld"
+    start-stop-daemon --stop --exec /usr/bin/appQtHelloWorld
+    ;;
+  restart)
+    $0 stop
+    $0 start
+    ;;
+  *)
+    echo "Usage: $0 {start|stop|restart}"
+    exit 1
+    ;;
+esac
+
+exit 0
