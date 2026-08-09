@@ -1,1 +1,3 @@
 poky/build/
+downloads/
+sstate-cache/
