@@ -4,14 +4,22 @@ Custom Yocto (Scarthgap) image for Raspberry Pi 4B, running a fullscreen Qt6/QML
 
 ## Prerequisites
 
-- Ubuntu 24.04 (WSL2 or native) — see Scarthgap's [system requirements](https://docs.yoctoproject.org/scarthgap/ref-manual/system-requirements.html)
-- Required host packages installed:
+- Ubuntu 24.04 (WSL2 or native) - see Scarthgap's [system requirements](https://docs.yoctoproject.org/scarthgap/ref-manual/system-requirements.html)
+
+- Refresh the package index first:
+```
+  sudo apt update
+```
+  (Optionally, `sudo apt upgrade`)
+
+- Install required host packages:
 ```
   sudo apt install build-essential chrpath cpio debianutils diffstat file gawk gcc git \
   iputils-ping libacl1 liblz4-tool locales python3 python3-git python3-jinja2 python3-pexpect \
   python3-pip python3-subunit socat texinfo unzip wget xz-utils zstd
 ```
-- `en_US.UTF-8` locale generated:
+
+- Generate and set the `en_US.UTF-8` locale (needed for the bitbake server to start):
 ```
   sudo locale-gen en_US.UTF-8
   sudo update-locale
@@ -32,32 +40,47 @@ This fetches Poky, meta-raspberrypi, meta-openembedded, and meta-qt6 at the exac
 cd poky
 source oe-init-build-env
 ```
-This creates `build/` and sets up `PATH` so `bitbake` and related commands are available. Note: this must be re-run (`source oe-init-build-env`) in every new terminal session.
+This creates `build/` and sets up `PATH` so `bitbake` and related commands are available. Note: this must be re-run (`source oe-init-build-env`) in every new terminal session, from inside the `poky` directory.
 
-## 3. Restore the saved configuration
+## 3. Restore the saved local.conf
 
+From `poky/build`:
 ```
 cp ../../config/local.conf conf/local.conf
-cp ../../config/bblayers.conf conf/bblayers.conf
 ```
-`oe-init-build-env` generates fresh template config files by default — this replaces them with the actual configuration used for this project (MACHINE, layers, DISTRO_FEATURES overrides, image packages, cache paths).
+`oe-init-build-env` generates a fresh template `local.conf` by default — this replaces it with the actual configuration used for this project (MACHINE, `DISTRO_FEATURES:remove = "x11"` for EGLFS, image packages, cache paths).
 
-## 4. Build the image
+## 4. Add the layers
+
+Rather than committing a `bblayers.conf` with hardcoded paths (which breaks the moment the repo is cloned into a different location or by a different user), the layers are added fresh using `bitbake-layers`, which correctly resolves paths relative to wherever you actually run it. Run these from `poky/build` (after having sourced `oe-init-build-env` as in step 2):
+
+```
+bitbake-layers add-layer ../../meta-raspberrypi
+bitbake-layers add-layer ../../meta-openembedded/meta-oe
+bitbake-layers add-layer ../../meta-openembedded/meta-python
+bitbake-layers add-layer ../../meta-qt6
+bitbake-layers add-layer ../../meta-qthelloworld
+```
+
+(The `../../` accounts for being two directories deep — `poky/build` — relative to the repo root where these layer folders actually live, as siblings of `poky` itself.)
+
+Verify with:
+```
+bitbake-layers show-layers
+```
+You should see `raspberrypi`, `openembedded-layer`, `meta-python`, `qt6-layer`, and `qthelloworld` listed alongside the core Poky layers.
+
+## 5. Build the image
 
 ```
 bitbake core-image-minimal
 ```
 First build will take a while (compiling Qt6 from source, among other things). Subsequent builds are much faster thanks to `sstate-cache`.
 
-## 5. Flash to SD card
+## 6. Flash to SD card
 
 Output image will be at:
 ```
 tmp/deploy/images/raspberrypi4-64/core-image-minimal-raspberrypi4-64.rootfs-<timestamp>.wic.bz2
 ```
 Flash with Raspberry Pi Imager, balenaEtcher, or similar (select "custom image").
-
-## What's included
-
-- **meta-qthelloworld/** — custom layer containing the Qt QML "Hello World" app recipe, cross-compiled and fetched from [QtHelloWorld](https://github.com/mateusz-fejcher7/QtHelloWorld)
-- App autostarts on boot via a sysvinit init script, running fullscreen through Qt's EGLFS backend (no X11/Wayland)
