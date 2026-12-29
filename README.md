@@ -28,7 +28,7 @@ Custom Yocto (Scarthgap) image for Raspberry Pi 4B, running a fullscreen Qt6/QML
 ## 1. Clone this repository and its submodules
 
 ```
-git clone https://github.com/mateusz-fejcher7/yocto-qthelloworld-project.git
+git clone https://github.com/mateusz-fejcher/yocto-qthelloworld-project.git
 cd yocto-qthelloworld-project
 git submodule update --init --recursive
 ```

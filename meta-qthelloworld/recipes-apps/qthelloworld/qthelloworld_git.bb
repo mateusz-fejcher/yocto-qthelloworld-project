@@ -1,7 +1,7 @@
 SUMMARY = "Qt Hello World QML application"
 LICENSE = "CLOSED"
 
-SRC_URI = "git://github.com/mateusz-fejcher7/QtHelloWorld.git;protocol=https;branch=main \
+SRC_URI = "git://github.com/mateusz-fejcher/QtHelloWorld.git;protocol=https;branch=main \
            file://qthelloworld"
 SRCREV = "74e09623f1b0841dfdc51e23b97bded78180ad16"
 
